@@ -1,0 +1,311 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,xcolor}
+\setlength{\emergencystretch}{2em}
+\definecolor{ink}{RGB}{23,52,78}
+\definecolor{teal}{RGB}{12,99,100}
+\usepackage[hidelinks,pdfauthor={dIHlHIb},pdftitle={Computation by two-heap subtraction}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\raggedbottom
+\newcommand{\head}[1]{\section*{\color{ink}#1}}
+\newcommand{\subhead}[1]{\par\medskip{\large\bfseries\color{teal}#1}\par}
+\newcommand{\display}[1]{\par\smallskip\centerline{$\displaystyle #1$}\smallskip}
+\newcommand{\link}[2]{\href{#1}{\textcolor{teal}{#2}}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink}Computation by two-heap subtraction\par}
+\smallskip
+{\large dIHlHIb \quad 26 December 2026\par}
+\end{center}
+
+\textbf{Abstract.} A fixed finite subtraction game can have an EXPTIME-complete set of losing positions even on equal heaps. Every move removes tokens from both heaps. All but one are parallel. For the same game, it is undecidable whether adding a specified parallel move changes any outcome. As a function of that move, eventual periodicity on the diagonal is $\Sigma^0_2$-complete and eventual periodicity on every positive rational line is $\Pi^0_3$-complete. We construct a simulation in which the boundary of the board initializes a computation and one exceptional move transports an entire row of bits. Checked in Lean are the simulation, for every Turing machine an explicit pair of games that are equivalent exactly if the machine does not halt on the empty tape, and one game whose positions, equivalence and periodicity answer questions about any three given machines. The completeness and undecidability statements themselves are proved only in the text, which no human expert has reviewed.
+
+\head{1. Questions and results}
+
+Larsson and Wästlund [1, p. 11] asked how many heaps are needed for undecidability of outcome equivalence and whether heaps must be allowed to grow. They guessed that three heaps suffice, and perhaps even two. Gurvich and Vyalyi [2, Section 8, Conjecture 1] proposed polynomial-time recognition of losing positions for every fixed game using nonnegative differences. Larsson, Saha and Yokoo [3, Problem 63] asked about Turing completeness with two heaps. We answer these questions in the normal-play model on the whole quadrant.
+
+Write $N$ for the nonnegative integers. From $z$ in $N^2$ one can go to $z-s$ for any $s$ in a finite move set $S$ whenever both coordinates remain nonnegative. The zero move is excluded. A player with no move loses. Write $P_S(z)=1$ for a loss to the player to move, and zero for a win. Extend this bit by zero outside the board. Thus
+
+\display{P_S(z) = \operatorname{NOR}\{P_S(z-s) : s\in S\} \qquad (z\in N^2).}
+
+The empty NOR is one. The recurrence is unique by induction on the coordinate sum. Write $S[m]=S\cup\{m v\}$ for addition of a positive multiple of a specified direction $v$. Use canonical binary integers (zero is a single zero). To encode a pair, double each bit and separate the fields with 01, parsed in aligned pairs. Reject malformed inputs.
+
+\textbf{Theorem 1.} There are a primitive positive vector $v$, a positive vector $w$ of different slope and a finite set $H$ of positive integers such that the single game
+
+\display{S = \{h v : h\in H\}\cup\{w\}}
+
+has all the properties on the next page. Here positive means strictly positive in each coordinate. The exceptional vector and the direction of every other move stay fixed throughout.
+
+\newpage
+\head{The four decision problems}
+
+\textbf{(i) Position.} The language of binary $n$ with $P_S(n,n)=1$ is EXPTIME-complete under polynomial-time many-one reductions. So is recognition for arbitrary pairs in binary.
+
+\textbf{(ii) Equivalence.} The set of positive $m$ for which $P_{S[m]}=P_S$ everywhere is $\Pi^0_1$-complete.
+
+\textbf{(iii) Diagonal.} The set of positive $m$ for which $P_{S[m]}(n,n)$ is eventually periodic in $n$ is $\Sigma^0_2$-complete.
+
+\textbf{(iv) All lines.} The set of positive $m$ for which $P_{S[m]}$ is eventually periodic on every lattice line of positive rational slope is $\Pi^0_3$-complete. Periods and starting points may depend on the line, as in [3, Definition 56].
+
+For (ii) through (iv) reductions are computable many-one reductions. The classes use respectively universal, existential-universal, and universal-existential-universal number quantifiers over decidable tests. A line can be sampled as $z+n(a,b)$ with $z\in N^2$ and positive coprime $a,b$. Dropping a finite prefix does not matter.
+
+\textbf{Theorem 2.} A finite radius-one rule fixing the all-blank neighborhood can be compiled effectively into a game of this form. Choose a head word at cell zero and a mark word on cells one through $e-2$, with blanks elsewhere, for $e\ge2$. One further parallel move specifies $e$. Without it the marks continue indefinitely to the right. Specified positions read every state bit at every time. One fixed rule simulates a universal machine with the head also marking the first unary input cell.
+
+\subhead{Prior constructions}
+
+Larsson [9] obtained undecidability on two heaps for games that emulate rule 110, where the moves allowed depend on the previous move. The simulations in [1,2] use signed changes and extra coordinates. Fink [4] obtained universality for lattice games. The recurrence problems of Parfenov and Vyalyi [5] include freely specified boundary values. NHLOCAL [6] has already exhibited failure of periodicity on a rational line and of semilinearity for nonnegative two-heap subtraction. Neither of those existence results is claimed here.
+
+Ananthanarayanan [7] uses NOR gates, distinct differences, paired offsets and permanent losses for a circular tape. We use these ideas. Already in that circuit, making the long tape wire read the preceding block of the preceding row instead gives a one-sided cellular update with horizontal ordinary moves. We give a polynomial-size layout. Adjacent displacements initialize the computation with strictly positive moves. We also control all auxiliary gates on rational lines.
+
+\newpage
+\head{2. Reserving positions in a block}
+
+We first design a circuit that repeats along a row. A block of width $W$ has input gates $I_j$, output gates $O_j$ in pairs for the same indices $j$, and ordinary gates called middle gates. Each wire within the row has at least one middle endpoint, distinct endpoints, and a nonnegative delay $h$ in blocks. No within-row wire ends at an input gate. A zero-delay wire goes forward in gate order, with inputs first and outputs last. Each gate takes the NOR of its incoming bits, including the input connection of Section 4 when present. Missing earlier blocks supply zeros.
+
+Give one mark to each pair and one to each middle gate. For $s$ marks take an increasing sequence in $[0,R)$ with distinct nonzero ordered differences. For instance the marks $2s^2 j+j^2$ for $0\le j<s$ work with $R=2s^3+1$. Equality of differences forces equal index differences since the square corrections differ by less than $2s^2$, then equal index sums. Order the middle marks topologically for zero-delay wires.
+
+For mark $b$ put the gate at address
+
+\display{40(6R+2lR+b), \qquad l=0,1,2}
+
+for input, middle and output respectively. Set $W=960R$, $K=160R$, $D=W-K$. Each output is $K$ past its input. Also reserve the six guards
+
+\display{B=\{0,1,4,5,16,17\}.}
+
+Let $U$ be the union of guard and gate addresses, and let $\Delta=U-U$ modulo $W$. Include as ordinary lengths all $d$ with $0<d<W$ outside $\Delta$. Include also, for each wire from address $a$ to address $b$ at delay $h$, the positive length
+
+\display{hW+b-a.}
+
+\textbf{Lemma 3 (isolation).} Between reserved addresses, a wire length acts only on the intended ordered pair. Displacement $D$ modulo $W$ acts exactly from outputs to their paired inputs. Displacement $D+1$ has no reserved pair.
+
+\textbf{Proof.} All addresses lie below $W/2$, so equality of differences modulo $W$ implies integer equality. Gate differences have magnitude below $200R$, whereas mixed differences have magnitude at least $240R-17$. Nonzero gate differences are multiples of 40 and cannot be guard differences. After division by 40, reduction modulo $2R$ determines the signed mark difference, of magnitude less than $R$. A nonzero mark difference determines both marks. A middle endpoint fixes its level, and the integer difference fixes the other level. Equal marks at different levels occur only in a pair. Finally $-K+1$ is neither a gate difference nor a guard or mixed difference. This proves the lemma.
+
+\newpage
+\head{3. Covering the unused positions}
+
+\textbf{Lemma 4 (coverage).} For every $0\le r<W$ outside $U$ there is a guard $b<r$ with $r-b$ outside $\Delta$. Hence the ordinary lengths reach every unused position from a guard in its own block, even in block zero.
+
+\textbf{Proof.} It suffices to consider $r$ and $r-1$ both in $\Delta$, by using guards zero and one. Write $C=\{0,1,4\}$ and let $A$ be the gate addresses divided by four. Thus $B=4C+\{0,1\}$, the elements of $A$ are multiples of ten in $[60R,110R)$, and $U=B\cup 4A$.
+
+Group differences modulo $W$ by writing them as $4q+t$, with $q$ taken modulo $240R$ and $t$ in $\{-1,0,1\}$. The possible groups and offsets are
+
+\display{C-C : -1,0,1 \qquad A-C : -1,0 \qquad C-A : 0,1 \qquad A-A : 0.}
+
+The ranges separate these groups except at $q=0$ for the first and last. Indeed all absolute differences within $A$ are below $50R$, mixed differences have absolute value between $60R-4$ and $110R$, and only the zero multiple of ten occurs in $C-C$. Consecutive residues in $\Delta$ must belong to the same group index $q$, because $4q+2$ is absent.
+
+If $q$ belongs to $C-C$, then $r=4q$ or $4q+1$ modulo $W$. Values $q=0,1,4$ give guards. For $q=3,-1$ subtract guard 4, moving to index $2,-2$ respectively. For $q=-3,-4$ subtract 16, moving to $-7,-8$. All these new indices are absent.
+
+For $q=a-c$ with $a\in A$ and $c\in C$, necessarily $r=4q$. The case $c=0$ is reserved. Otherwise subtract 16. The new index is $a-5$ or $a-8$, outside the mixed group by reduction modulo ten and too large for the small groups.
+
+For $q=c-a$, necessarily $r=4q+1$ modulo $W$. If $c=0,1$ subtract 16, giving index $-4-a$ or $-3-a$. For $c=4$ subtract 4, giving $3-a$. None is in $C-A$ by reduction modulo ten, and all are outside the other groups by size. All negative indices here represent residues near the high end of the block, so the indicated subtractions are legal. The group $A-A$ alone supplies no consecutive residues. This completes the proof.
+
+\newpage
+\head{4. How the board starts the computation}
+
+Use ordinary moves $(d,d)$ for the lengths just constructed, plus the single exceptional move $(D,D+1)$. For coordinates $(X,Y)$ let
+
+\display{b=\min(X,Y), \qquad t=\max(Y-X,0), \qquad b=Wi+r,\quad 0\le r<W.}
+
+\textbf{Lemma 5 (rows).} Every diagonal of constant $Y-X$ reads a row in blocks of increasing $b$. All guards are ones and all unused positions are zeros. Middle and output gates have precisely their specified within-row behavior. Each input is the complement of the paired output at block $i-1$ in row $t-1$, using zero for a missing block or negative time.
+
+\textbf{Proof.} Ordinary moves subtract their length from $b$ and preserve the diagonal. If $Y>X$, the exceptional move subtracts $D$ from $b$, decreasing $Y-X$ by one. If $Y\le X$, it subtracts $D+1$ from $b$. In each case it is legal exactly when the new minimum is nonnegative. For $Y\le X$ it links no reserved positions, by Lemma 3. For $Y>X$ it can link only a paired output to an input, with block delay one since $D=W-K$.
+
+Induct on $X+Y$. Every unused position has a legal guard predecessor by Lemma 4. A guard has no reserved predecessor, so is a one. At gates only reserved predecessors can contribute, and Lemma 3 gives exactly the stated connections. Thus every diagonal with $Y\le X$ has the same initial row. This proves the lemma.
+
+\subhead{Reading on equal heaps}
+
+We may replace every move $(u,v')$ by $(pu,qv')$ for fixed positive integers $p,q$. Outcomes at $(x,y)$ then equal those at
+
+\display{(X,Y)=(\lfloor x/p\rfloor,\lfloor y/q\rfloor)}
+
+in the unscaled game. Legality and subtraction commute with these floors. Choose $p=2W+1$ and $q=2W$, so $v=(p,q)$ and $w=(pD,q(D+1))$. For any address $a$ we have
+
+\display{n=p(2Wt+W+a) \quad\Longrightarrow\quad X=2Wt+W+a,\quad Y=X+t}
+
+at $(n,n)$, since $0\le W+a<2W$. Thus this diagonal samples block $2t+1$ at a known arithmetic progression of positions for every gate.
+
+\newpage
+\head{5. From rows to a tape}
+
+Use an extra output bit permanently equal to one. Complementing its incoming input gate gives a clock bit that is one exactly when $t>0$ and $i>0$. A constant middle gate $H_0$ with no inputs and its reads at delays one and two distinguish block zero, block one, and later blocks. An additional empty gate $U_0$ gives a parameter. With no added wire it is identically one. Adding the single ordinary length
+
+\display{m_e=eW+a(U_0)-a(H_0), \qquad e\ge 2,}
+
+where $a$ denotes address, gives $U_0=[i<e]$. The ordered pair is private by Lemma 3. Reserve these gates separately and use no other wire from $H_0$ to $U_0$.
+
+Use one pair per state bit, with the zero word blank. For each pair form the complement of the input in a middle gate. At $(i,t)$ this gives the previous output at $(i-1,t-1)$. Delays two, one and zero from this middle gate supply the previous outputs at blocks $i-3,i-2,i-1$, including zeros for missing blocks. Represent tape cell
+
+\display{j=i-2t-1.}
+
+The three sources are then cells $j-1,j,j+1$ at time $t-1$. For $i=0$ prescribe blank data. Keep the extra clock output one even there. For $i>0$ the clock selects between initialization and the local rule. Initialize a head at cell zero, and on a designated track put a unary mark wherever $1\le i<e$. This means $e-1$ marks, or a right-infinite string without the extra move. Other tracks can use just the single head and origin mark.
+
+Any finite Boolean map can be built with NOR, for example by testing all input words. Use fresh middle gates for these tests and for the complements of the desired output bits, then one final NOR per output. Thus every row wire has a middle endpoint. In these circuits even delayed within-row wires go forward in gate order, giving bounded dependence on shifted inputs. Designated seed words are selected by the same block tests.
+
+Inductively no active cell can lie to the left of $-t$ in tape coordinates, because blank neighborhoods stay blank. The forced blank at block zero and the missing sources therefore agree with the full tape. Use block zero for any omitted blank cell. A Turing machine is a radius-one rule by storing a symbol and, where present, the head state. The head writes locally and an adjacent cell can read whether the head moves into it. Invalid neighborhoods can be assigned arbitrary outputs. This proves Theorem 2, including universal simulation by interpreting the unary length as a machine and input code.
+
+\newpage
+\head{6. One game for the four tests}
+
+Use three independent finite tracks in the preceding rule, taking their direct product. The first two start at an origin marker with blank work tapes. For both, replace the computed state by blank whenever $U_0=0$, also at initialization. With no added move these two tracks operate normally. After adding $m_e v$, both are completely blank for $t\ge e$, since any nonblank cell would have $i\ge t+1$ and $i<e$. This argument also covers truncated machine configurations by using a total local rule with a quiescent blank.
+
+The third track is the unary machine of Section 5. It does not use the mask after initialization. Its activity on infinite unary input will be irrelevant. Use separate output bits for all observations below. No observation feeds back into an independent track.
+
+\subhead{6.1. A binary query in a fixed game}
+
+For clarity fix an EXPTIME-complete language $L$ decidable in time $2^{O(n)}$ on inputs of length $n$. One example encodes a deterministic machine, a word, and a unary bound parameter $r$, asking whether acceptance occurs within $2^r$ steps. A universal simulation using polynomial overhead in the length and step bound suffices. Any deterministic exponential-time decider with bound $2^{p(n)}$ reduces to this question by including $p(n)$ in unary. Use a fixed unambiguous encoding, rejecting malformed words.
+
+The first track works in epochs $k=1,2,\ldots$. Let $u_k$ be the binary expansion of $k$ with its leading one removed. In epoch $k$ a work machine computes $[u_k\in L]$, writes the answer at the origin, prepares the counter for the next epoch and waits at the origin. The output stays there until the next epoch. The machine starts with counter one, or creates it at the first start. It uses at most $C k^c$ ticks for fixed positive integers $C,c$. This includes erasing used scratch space, returning home and incrementing the counter. Such a bound follows from the single-exponential bound on words of length $\lfloor\log_2 k\rfloor$ and polynomial simulation overhead.
+
+A second head on a separate clock track starts each epoch by a signal at the origin. The product update lets a waiting work head see this signal locally. The clock must meet two requirements. It must give the computation enough time, and a reduction given $u_k$ must locate the answer without simulating all earlier epochs.
+
+\newpage
+\head{6.2. Locating a bit in time}
+
+For a large fixed integer $d$ use epoch length
+\display{F(k)=d(2k+1)k^d+2(k+1)+1.}
+
+Here is a local implementation. The clock has a home mark at zero, a delimiter at $k$ and one marker per digit on $d$ separate tracks, at distances zero through $k-1$ from home. All digits start at zero. Make $k^d$ increments, stopping on overflow. Each increment makes exactly $d$ round trips to the delimiter, low digit first, even after a carry stops.
+
+One trip takes $2k$ steps followed by a stay at home. If a digit must advance, erase its marker on the outward trip and place it at the next cell. If that cell is the delimiter, put the marker at home instead during the stay and pass a carry to the next digit. Finite control suffices. On final overflow all markers are home. Move the delimiter one step farther by a round trip to $k+1$ followed by a stay. This gives exactly $F(k)$ updates. The first start can be at time 2 by installing the delimiter at cell one and returning. Choose $d$ so that $F(k)>C k^c+2$ for every $k\ge1$.
+
+The start of epoch $k$ is $T_k=2+\sum_{i=1}^{k-1}F(i)$. It can be computed in polynomial time in the bit length of $k$. Indeed any fixed polynomial is a linear combination of binomial polynomials, whose partial sums are binomial polynomials by Pascal's identity. All evaluated integers have $O(\log(k+1))$ bits.
+
+Given a word $u$, form the integer $k$ with expansion $1u$ and take $t=T_{k+1}-1$. For the address $a$ of the answer output, Section 4 sends $u$ to
+
+\display{n=p(2Wt+W+a), \qquad P_S(n,n)=[u\in L].}
+
+This is a polynomial-time reduction to the equal-heap language. The whole rectangle below a queried pair has at most exponentially many cells in the binary input length, and direct evaluation in increasing coordinate sum takes exponential time. This proves (i). In particular the polynomial algorithm in [2, Conjecture 1] is impossible by the deterministic time hierarchy theorem.
+
+\newpage
+\head{6.3. Testing equivalence with one move}
+
+The second track has an origin bit that stays at cell zero, and a pulse bit. Fix a computably enumerable complete set $K_0$ of positive integers, for example a shifted halting set. A one-sided machine enumerates it and pulses at cell $j$ exactly once for each $j\in K_0$. To implement this, dovetail the first $s$ computations for $s$ steps in round $s$, recording earlier reports. For each fresh report count out its positive index from home, set a bit for one tick, clear it and resume. Using separate tracks for the counter and work, all these operations are finite tape procedures. No running time bound is needed.
+
+Make two fresh middle gates $A,B'$ that copy the current origin and pulse bits respectively. Copy from intermediate gates before final state output, using fresh negations as needed. Give the two gates no outgoing wires, and in particular no wire between them. For $j>0$ set
+
+\display{h_j=jW+a(B')-a(A).}
+
+In the base game the two observed bits are simultaneously one at blocks separated by $j$ in some row, in that order, exactly when $j\in K_0$. By Lemma 3 the only possible reserved pair separated by $h_j$ has precisely these addresses. Guards and unused addresses cannot add witnesses. Ordinary lengths preserve time and block order. Coordinate scaling preserves existence in both directions by taking floors or choosing exact multiples.
+
+\textbf{Lemma 6 (standard stability test [8]).} Adding a move preserves the losing set exactly if no two old losing positions are joined by the move.
+
+\textbf{Proof.} A joined pair violates the NOR equation at its upper endpoint. Without one, every old one still has only zero predecessors. Every old zero still has its old witness. Uniqueness proves the claim.
+
+Consequently $P_{S[h_j]}=P_S$ if and only if $j$ is outside $K_0$. A disagreement can be found by enumerating positions and evaluating both games. This proves (ii). Even the fixed game's set of displacements between two losses on a common computational row has an undecidable membership problem.
+
+In one heap, if the largest length is $M$, the last $M$ bits determine each new bit from position $M$ onward. Iterating paired windows decides equivalence by repetition, with an empty move set treated as the constant one sequence. Hence two is the minimum, and no move needs to add tokens to any heap. This answers the heap-count and growth questions for equivalence in [1]. The separate question there allowing infinite play concerns individual positions.
+
+\newpage
+\head{7. Moving a computation away from each fixed cell}
+
+On unary input $e-1$ the third track simulates the program of that index in a fixed effective list of enumerators of pairs $(j,z)$ of nonnegative integers. Use positive codes of finite machine tables, so a program with a fixed parameter has a computable index. Let $E_j$ be the set of distinct second coordinates ever reported with first coordinate $j$. The tape also has a separate signal bit, initially zero. We require the following properties.
+
+\textbf{Lemma 7.} There is one radius-one rule for which each finite input has these properties. The occupied sites are at nonnegative distances $o(t)$ from the origin as $t$ tends to infinity. At site $j$ the signal is one at infinitely many times with arbitrarily long intervening zero runs if $E_j$ is infinite. If all $E_j$ are finite, the entire state of every fixed site eventually stabilizes.
+
+\textbf{Proof.} After reading its finite input, a one-sided machine runs stages $s=1,2,\ldots$ with its work region starting at site $s$. At stage $s$ take all complete pairs printed in the first $s$ simulated steps whose first coordinate is at most $s$. Subtract the corresponding list for stage $s-1$ as sets. For every distinct first coordinate $j$ in the difference, visit $j$ and set its signal for one tick only. Each stage is finite. The cutoff ensures that a pair printed before the machine can service its column will still be counted.
+
+Keep the program, stage counter and all scratch work at or to the right of $s$. Recompute both lists from scratch, using a bit stream with delimiters for enumeration. The used space is at most $C_e(s+1)^2$ including the copy of the input, simulated tape and lists. To visit $j$, form $s-j$ in unary at the work boundary. Advance a marker one square left per unit, shuttling back to the work boundary to remove each unit. Stop and pulse at the marker, erase it and return. No site left of $j$ is visited. Temporary tracks are cleared after each excursion. Keep an origin mark if desired. At stage end shift just the retained work to the right one cell and erase the old boundary. This can be done by a right-to-left copy. There is no need to revisit home to count distances.
+
+Before reports at stage $s$, spend at least $s^4$ steps in the work region, for instance with four nested unary loops. During stage $s$ the elapsed time already includes the preceding stage's delay, so the quadratic space bound implies the claimed sublinear radius. Infinitely many reports at one site give isolated pulses separated by unbounded gaps. If each column is finite, excursions reaching any fixed site $a$ eventually cease, since only $j\le a$ matter, and the work region leaves permanently. This proves the lemma.
+
+\newpage
+\head{8. Periodicity and its quantifiers}
+
+For any fixed $m$, the predicate at a position is computable. Eventual periodicity of one sequence has an existential period and start, followed by a universal check of the equality of bits. Quantifying first over lattice lines gives the upper bounds in (iii) and (iv).
+
+Use the added move $m_e v$. If all columns of the enumerator are finite, consider any line as in Section 1. After dividing the two coordinates by $p,q$ and taking floors, split its parameter into residue classes modulo $pqW$. Within each, $X,Y$ are affine functions of the new parameter with positive integer increments divisible by $W$. Eventually the sign of $Y-X$ is fixed. Thus $t,i$ are eventually affine, $i$ tends to infinity and the address is fixed.
+
+If $t$ stays bounded, it is eventually constant. At a fixed time the three data tracks are blank sufficiently far right, by finite propagation from a finite seed. The constant clock, block-boundary tests, parameter bit and their finitely many delayed reads all settle. Every gate thus settles by its finite circuit, with missing previous rows interpreted as before.
+
+If $t$ grows, consider $j=i-2t-1$. Either it is constant or its absolute value grows linearly in $t$. In the first case Lemma 7 gives stabilization. In the second it eventually misses the occupied portion altogether. This applies also at every fixed spatial and time shift. The first two tracks have already disappeared by Section 6. Every input and every intermediate gate therefore settles, since the within-row circuit uses only a bounded number of fixed shifts of these states and the boundary and parameter tests. Guards and unused positions are constant. Recombining the residue classes proves eventual periodicity on the line.
+
+Conversely if $E_j$ is infinite, let $a$ be the signal output address. Consider positions
+
+\display{(x,y)=\big(pM,\ q(M+t)+W+a\big), \qquad M=W(2t+1+j)+a.}
+
+Since $0\le W+a<q$, the floors still give $(M,M+t)$. Now $y-x=-Wj$, and both coordinates increase by $2Wp$ per step. This is an arithmetic subsequence on a slope-one line, on the main diagonal when $j=0$. Infinitely many ones with unbounded gaps exclude eventual periodicity on the subsequence. An eventually periodic sequence would stay eventually periodic under such sampling.
+
+We have reduced finiteness of every column to (iv). Using enumerators that only report column zero also reduces finiteness of a single enumerable set to (iii).
+
+\newpage
+\head{9. Completeness and variants}
+
+For completeness we verify the hardness of the finiteness tests used above. Given a decidable predicate $R(n,j,b,c)$ consider
+\display{\forall j\ \exists b\ \forall c\ R(n,j,b,c).}
+
+At stage $s$ for $j\le s$, output $(j,b_s)$ where $b_s$ is the least $b\le s$ passing all tests with $c\le s$. Use $s+1$ if none passes. For each fixed $j$ a witness bounds all sufficiently late choices, so that column is finite. In the absence of a witness, every bounded collection of candidates eventually fails, so the column is infinite. The program is effective in $n$, and its positive index can be used as $e-1$. Omitting the outer quantifier and using column zero gives the second-level reduction. This proves (iii) and (iv), completing Theorem 1.
+
+\subhead{Other move restrictions}
+
+Without the coordinate scaling, all moves are $(d,d)$ except $(D,D+1)$. The two directions have determinant one. All conclusions hold with a specified line replacing the equal-heap diagonal in (i) and (iii). For (iii) take the line $X=2Wt+W+a$, $Y=X+t$ using the address of the signal. For (i) take the analogous line for the answer. Their step $(2W,2W+1)$ is primitive.
+
+For a game invariant under exchange of heaps, also include $(D+1,D)$ in the unscaled game. In $Y>X$ its effective delay is $D+1$ and it has no reserved pair. Below the diagonal reflect the argument, and on the diagonal both exceptional moves have inert delay $D+1$. The same induction now gives $t=|Y-X|$. It preserves the hardness arguments on the upper side, and the all-lines upper argument works after reflection. For the equivalence test, a lower-side pair reflects to an upper-side pair of the same displacement.
+
+Finally, single-row lengths $(d,0)$ and one move $(D,1)$ give the same simulation with $b=X$ and $t=Y$. Here the boundary at $Y=0$ provides the initial row directly. This version uses only one move affecting the second heap.
+
+\subhead{Size}
+
+For $s$ marks the layout has width $O(s^3)$. The number of ordinary lengths is at most the width plus the number of wires. Compiling a transition table can require many gates. These bounds concern the circuit after it has been specified.
+
+\newpage
+\head{10. A finite example and its checks}
+
+The following smaller layout implements an elementary cellular automaton. It illustrates the local mechanism separately from the universal machine. The width is 960. Input addresses are 62 and 106. Output addresses are 784 and 828. The transport length is 238. Use the six guards of Section 2. The middle gates in order are
+
+\display{109,\ 112,\ 123,\ 130,\ 149,\ 154,\ 187,\ 188,\ 253,\ 267,\ 307,\ 418,\ 470,\ 556.}
+
+The supplied program specifies all wires and checks their directed differences including wraparound, the unused displacement 239 and the left-edge coverage at every address. The ordinary set has 557 lengths. The additional length $960e+7$ cuts off the initial ones at block $e$. With no addition the initial data are one in all positive blocks. The clock output is always one.
+
+Let $l,c,r$ denote the three previous data bits, with missing bits zero. The data update for positive time is the Boolean function
+
+\display{(c\lor r)\land\neg(l\land c\land r).}
+
+Its values on neighborhoods 111 through 000 spell the binary digits of 110. For this example the update is zero on the all-zero input, so the initial pulse and update can simply be combined by OR. Block zero stays empty of data by induction.
+
+In the row version, for the base and $e=2,5,11$, the checker compares all bits in 48 blocks over 20 rows against independent evolution by the truth table, for 3,686,400 positions. For each case it also adds lengths 1276 and 2236 separately. These target the gate at 470 from the first-block indicator at 154, one or two blocks later. Only the second addition changes the tested rectangle. Finally it forms the positive game and its symmetric variant with $e=2$. It compares direct normal play to the predicted rows on both squares of side 2880, with 8,294,400 positions each.
+
+\subhead{Limits and review}
+
+The checks verify a finite illustration. The complexity results are existence proofs with effective constructions. They give no small universal move list, and settle no three-move classification. Individual positions are always decidable. Proofs, software and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs. The first of them identified two errors, which are corrected here. The Lean files were written by an AI system and then read by another one that had not written them. No human expert or journal has reviewed this work. Section 11 states which parts have been checked formally.
+
+\newpage
+\head{11. What has been checked in Lean}
+
+The directory \texttt{lean} contains a development for Lean 4.19.0 without further libraries. It uses no axioms besides the three standard ones. The file \texttt{Main.lean} states the main results in terms of a direct definition of normal play and of deterministic one-tape Turing machines given by finite tables. Every game below is computed from the tables by explicit definitions. All its moves are positive in both coordinates, and all but one are multiples of one primitive vector.
+
+\textbf{(a)} For every machine $M$ there are two games that differ by one parallel move and have the same losing positions exactly if $M$ does not halt on the empty tape.
+
+\textbf{(b)} For any three machines $M_1,M_2,M_3$ and a state $s$ or $q$ of the machine concerned there is one fixed game with the following properties. An equal-heap position, affine in $t$, is losing exactly if $M_1$ started on the empty tape is on cell zero in state $s$ at time $t$. A parallel move whose length is affine in $j\ge1$ changes no outcome exactly if $M_2$ started on the empty tape is never on cell $j$ in state $s$. Give $M_3$ a unary input of positive length, selected by one parallel move whose length is affine in that length, and assume that it never goes left of cell zero. With this move the outcomes are eventually periodic on every line of positive rational slope exactly if $M_3$ is on each cell only finitely often in state $q$. If it is in state $q$ only on cell zero, then the outcomes on equal heaps are eventually periodic exactly if this happens only finitely often.
+
+The development includes Lemmas 3 to 6, the circuit of Section 5 for arbitrary finite radius-one rules with all statements of Theorem 2 about the reading of state bits, the scaling, the masks, the two variants at the end of Section 9 as far as Lemma 5 is concerned, and a bound that decides equivalence on one heap. The third track is not the machine of Lemma 7. The configurations of $M_3$ are recomputed in rounds, in a frame that moves one cell per round, and two signals with speeds one and one half meet on the cell to be marked. Hence (b) needs no bound on the time or space of $M_3$.
+
+\textbf{Not formalized.} The development contains no complexity classes, no universal machine and no notion of a computable reduction. Thus the four completeness statements of Theorem 1 have not been checked in Lean. For the lower bounds in (ii), (iii) and (iv) what remains is the choice of a fixed $M_2$ and $M_3$ for which the stated properties of machines are complete, by a universal machine and the reductions of Section 9. For (i) it is the machine of Sections 6.1 and 6.2, with its time bounds and its clock. The upper bounds are also left to the text.
+
+\newpage
+\head{References}
+
+[1] Urban Larsson and Johan Wästlund. From heaps of matches to the limits of computability. Electronic Journal of Combinatorics 20(3), P41 (2013). \link{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v20i3p41/pdf/}{Journal text}, p. 11. Also \link{https://arxiv.org/abs/1202.0664}{arXiv:1202.0664}.
+
+[2] Vladimir Gurvich and Mikhail Vyalyi. On computational hardness of multidimensional subtraction games. Algorithms 14(3), 71 (2021). \link{https://doi.org/10.3390/a14030071}{doi:10.3390/a14030071}. See the published version, Section 8, p. 15.
+
+[3] Urban Larsson, Indrajit Saha and Makoto Yokoo. Subtraction games in more than one dimension. \link{https://arxiv.org/abs/2307.12458v4}{arXiv:2307.12458v4} (2024), pp. 30--31, Definition 56 and Problem 63.
+
+[4] Alex Fink. Lattice games without rational strategies. \link{https://arxiv.org/abs/1106.1883}{arXiv:1106.1883} (2011).
+
+[5] Artem Parfenov and Michael Vyalyi. On the complexity of recurrence evaluation. \link{https://arxiv.org/abs/2606.01175}{arXiv:2606.01175} (2026), Section 5.
+
+[6] NHLOCAL. Larsson--Saha--Yokoo's periodicity and Gurvich--Vyalyi's semilinearity conjectures. Contribution recorded in the Solved Conjectures repository, November 2026. \link{https://itsdavis.com/solved-conjectures/results/planar-subtraction-games/}{Result and attribution} and \link{https://itsdavis.com/solved-conjectures/results/planar-subtraction-games/audit/}{scope of verification}.
+
+[7] Aniruth Ananthanarayanan. Subtraction games simulate circular tapes. December 2026. \link{https://github.com/AniruthAnanth/subtraction-machines}{Project and manuscript}. See especially the gate slots, shared delay and filler moves.
+
+[8] Takuto Maki. Extremal elements of the family of subtraction sets with common P-positions in subtraction games. \link{https://arxiv.org/abs/2612.03786}{arXiv:2612.03786} (2026), Theorem 2.1 and the remark on p. 3.
+
+[9] Urban Larsson. Impartial games emulating one-dimensional cellular automata and undecidability. Journal of Combinatorial Theory, Series A 120 (2013), 1116--1130. \link{https://arxiv.org/abs/1201.1039}{arXiv:1201.1039}.
+
+\subhead{Reproducibility}
+
+Run \texttt{python3 check.py} from the package directory with Python 3.9 or later, and \texttt{sh lean/build.sh} with Lean 4.19.0. The list in \texttt{horizontal.txt} consists of the ordinary lengths of Section 10 before adding a parameter. Use these as equal subtractions on both heaps for the positive version. The exceptional subtraction is then $(238,239)$. The row version uses $(238,1)$ instead and applies each ordinary length to the first heap only.
+
+\end{document}
